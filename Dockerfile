@@ -5,7 +5,8 @@ COPY go.mod ./
 COPY cmd ./cmd
 COPY internal ./internal
 
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /out/notes-bridge ./cmd/notes-bridge
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -ldflags="-s -w -X main.version=${VERSION}" -o /out/notes-bridge ./cmd/notes-bridge
 
 FROM python:3.12-slim
 

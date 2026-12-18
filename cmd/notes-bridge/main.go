@@ -20,6 +20,8 @@ import (
 	"github.com/alekssro/notes-bridge/internal/state"
 )
 
+var version = "dev"
+
 func main() {
 	onceScan := flag.Bool("once-scan", false, "Run Obsidian vault scan once and exit")
 	onceRm := flag.Bool("once-remarkable", false, "Run reMarkable ingest once and exit")
@@ -113,6 +115,7 @@ func main() {
 	}
 
 	srv := server.New(cfg.NotesBridgeToken, writer, sc, rm)
+	srv.SetVersion(version)
 	httpSrv := &http.Server{
 		Addr:              cfg.ListenAddr,
 		Handler:           srv.Handler(),
@@ -126,7 +129,7 @@ func main() {
 		_ = httpSrv.Shutdown(shutdownCtx)
 	}()
 
-	log.Printf("[notes-bridge] listening on %s (vault=%s)", cfg.ListenAddr, cfg.VaultDir)
+	log.Printf("[notes-bridge] v%s listening on %s (vault=%s)", version, cfg.ListenAddr, cfg.VaultDir)
 	if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("http server error: %v", err)
 	}
