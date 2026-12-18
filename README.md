@@ -65,6 +65,18 @@ notes-bridge --once-scan
 notes-bridge --once-remarkable --rm-source-dir /path/to/xochitl --dry-run
 ```
 
+## Integration Testing (Life OS + notes-bridge)
+
+`docker-compose.integration.yml` spins up PostgreSQL 16, `notes-bridge`, and Life OS (`../dashboard`, override with `LIFEOS_DIR=/path/to/dashboard`) wired together on a private bridge network:
+
+```bash
+# Automated end-to-end smoke test (write Daily, write Inbox, vault scan -> Needs Review, idempotency)
+./scripts/test-integration.sh
+
+# Or run interactively to test manually against http://localhost:3000 and http://localhost:8080
+docker compose -f docker-compose.integration.yml up --build
+```
+
 ## Kubernetes Deployment
 
 See [k8s/](k8s/) for `ConfigMap`, `Secret`, `PVC`, `Deployment` (including an optional Obsidian Sync sidecar sharing `/vault`), and `Service` (`http://notes-bridge.lifeos.svc.cluster.local:8080`). Point Life OS `NOTES_BRIDGE_URL` to that service URL.

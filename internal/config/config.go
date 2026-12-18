@@ -59,6 +59,11 @@ func Load() Config {
 		defaultRmInterval = time.Hour
 	}
 
+	ollamaURL := "http://localhost:11434"
+	if v, ok := os.LookupEnv("OLLAMA_URL"); ok {
+		ollamaURL = strings.TrimRight(strings.TrimSpace(v), "/")
+	}
+
 	return Config{
 		ListenAddr:        envOr("LISTEN_ADDR", ":8080"),
 		VaultDir:          expandPath(os.Getenv("VAULT_DIR")),
@@ -68,7 +73,7 @@ func Load() Config {
 		NotesBridgeToken:  strings.TrimSpace(os.Getenv("NOTES_BRIDGE_TOKEN")),
 		LifeOSURL:         strings.TrimRight(strings.TrimSpace(os.Getenv("LIFEOS_URL")), "/"),
 		LifeOSAPIKey:      strings.TrimSpace(os.Getenv("LIFEOS_API_KEY")),
-		OllamaURL:         strings.TrimRight(envOr("OLLAMA_URL", "http://localhost:11434"), "/"),
+		OllamaURL:         ollamaURL,
 		OllamaTextModel:   envOr("OLLAMA_TEXT_MODEL", "gemma4:e4b"),
 		RmVisionModel:     envOr("RM_VISION_MODEL", "gemma4:e4b"),
 		OllamaTimeout:     parseDurationEnv("OLLAMA_TIMEOUT", 300*time.Second),
