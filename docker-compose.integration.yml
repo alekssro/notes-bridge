@@ -1,0 +1,87 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lifeos
+      POSTGRES_USER: lifeos_user
+      POSTGRES_PASSWORD: integration_pass
+    volumes:
+      - integration_pgdata:/var/lib/postgresql/data
+    networks:
+      - integration_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifeos_user -d lifeos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  notes-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${NOTES_BRIDGE_PORT:-8080}:8080"
+    environment:
+      LISTEN_ADDR: ":8080"
+      VAULT_DIR: /vault
+      DAILY_DIR: Daily
+      INBOX_DIR: Inbox
+      RM_NOTES_SUBDIR: Journal-RM
+      STATE_DIR: /data
+      NOTES_BRIDGE_TOKEN: integration_secret
+      LIFEOS_URL: http://lifeos:3000
+      LIFEOS_API_KEY: integration_secret
+      OLLAMA_URL: "${OLLAMA_URL-}"
+      VAULT_SCAN_INTERVAL: 30s
+      AI_FOLDERS: Inbox,Meetings,Daily
+      TZ: Europe/Madrid
+    volumes:
+      - integration_vault:/vault
+      - integration_state:/data
+    networks:
+      - integration_net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  lifeos:
+    build:
+      context: ${LIFEOS_DIR:-../dashboard}
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+      notes-bridge:
+        condition: service_healthy
+    ports:
+      - "${LIFEOS_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://lifeos_user:integration_pass@db:5432/lifeos?schema=public
+      API_SECRET_KEY: integration_secret
+      SEED_ON_BOOT: "true"
+      TZ: Europe/Madrid
+      AI_PROVIDER: ${AI_PROVIDER:-rule_based}
+      NOTES_BRIDGE_URL: http://notes-bridge:8080
+      NOTES_BRIDGE_TOKEN: integration_secret
+    networks:
+      - integration_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health/ready || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+volumes:
+  integration_pgdata:
+  integration_vault:
+  integration_state:
+
+networks:
+  integration_net:
+    driver: bridge
