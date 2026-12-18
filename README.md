@@ -79,4 +79,8 @@ docker compose -f docker-compose.integration.yml up --build
 
 ## Kubernetes Deployment
 
-See [k8s/](k8s/) for `ConfigMap`, `Secret`, `PVC`, `Deployment` (including an optional Obsidian Sync sidecar sharing `/vault`), and `Service` (`http://notes-bridge.lifeos.svc.cluster.local:8080`). Point Life OS `NOTES_BRIDGE_URL` to that service URL.
+See [k8s/](k8s/) for `ConfigMap`, `Secret`, `PVC`, `Deployment` (including an optional Obsidian Sync sidecar sharing `/vault`), and `Service` (`http://notes-bridge.notes.svc.cluster.local:8080`). Point Life OS `NOTES_BRIDGE_URL` to that service URL.
+
+## Releases & Semantic Versioning
+
+The release version lives in `VERSION` (`MAJOR.MINOR.PATCH`). Merging a bump to `VERSION` on `main` (or pushing a `v*` tag) triggers `.github/workflows/release.yml` to create the GitHub Release and publish multi-tag GHCR images (`0.1.0`, `v0.1.0`, `0.1`, `0`, `latest`).

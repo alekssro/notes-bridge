@@ -14,6 +14,7 @@ import (
 )
 
 type Server struct {
+	version    string
 	token      string
 	writer     *notes.Writer
 	scanner    *scanner.Scanner
@@ -23,6 +24,7 @@ type Server struct {
 
 func New(token string, writer *notes.Writer, sc *scanner.Scanner, rm *remarkable.Ingestor) *Server {
 	s := &Server{
+		version:    "dev",
 		token:      strings.TrimSpace(token),
 		writer:     writer,
 		scanner:    sc,
@@ -31,6 +33,12 @@ func New(token string, writer *notes.Writer, sc *scanner.Scanner, rm *remarkable
 	}
 	s.routes()
 	return s
+}
+
+func (s *Server) SetVersion(v string) {
+	if trimmed := strings.TrimSpace(v); trimmed != "" {
+		s.version = trimmed
+	}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -64,7 +72,7 @@ func (s *Server) withAuth(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "version": s.version})
 }
 
 func (s *Server) handleCreateNote(w http.ResponseWriter, r *http.Request) {
