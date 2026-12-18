@@ -5,12 +5,12 @@ Companion Go service (`go 1.27`, zero external Go dependencies) connecting an Ob
 ## Architecture
 
 ```text
-Life OS (POST /notes) ─────────▶ Daily/<YYYY-MM-DD>.md  or  Inbox/<YYYY-MM-DD>-<slug>.md
+Life OS (POST /notes) ─────────▶ $DAILY_DIR/<YYYY-MM-DD>.md  or  $INBOX_DIR/<YYYY-MM-DD>-<slug>.md
                                         ▲
                                         │  Obsidian Sync / PVC (/vault)
                                         ▼
 Obsidian Vault Scanner ──(markers + Ollama AI)──▶ Life OS (POST /api/ingest/notes)
-reMarkable (.rm via SSH + rmc + Ollama vision) ──▶ Journal-RM/ + Life OS Inbox
+reMarkable (.rm via SSH + rmc + Ollama vision) ──▶ $RM_NOTES_SUBDIR/ + Life OS Inbox
 ```
 
 - **Write path (`Life OS → Obsidian`)**: `POST /notes` appends timestamped entries to `Daily/YYYY-MM-DD.md` (`target: "daily"`) or creates new notes in `Inbox/YYYY-MM-DD-<slug>.md` (`target: "inbox"`).
